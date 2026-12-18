@@ -1,8 +1,10 @@
 ﻿import urllib.parse
 import streamlit as st
 
-SVG_MUSTANG = """<svg xmlns='http://w3.org' viewBox='0 0 900 320'>
-  <g fill='none' stroke='COLOR' stroke-width='4' opacity='0.14'>
+NS = "http://" + "www.w3.org/2000/svg"
+
+SVG_MUSTANG = f"""<svg xmlns='{NS}' viewBox='0 0 900 320'>
+  <g fill='none' stroke='COLOR' stroke-width='5' opacity='0.32'>
     <path d='M70,225 L110,175 L235,155 L355,102 L565,102 L685,155 L815,172 L845,215 L825,235 L745,235 A52,52 0 0,0 641,235 L275,235 A52,52 0 0,0 171,235 L85,235 Z'/>
     <path d='M265,152 L365,112 L545,112 L645,152 Z'/>
     <path d='M75,165 L115,165 L105,178'/>
@@ -14,8 +16,8 @@ SVG_MUSTANG = """<svg xmlns='http://w3.org' viewBox='0 0 900 320'>
   </g>
 </svg>"""
 
-SVG_BRONCO = """<svg xmlns='http://w3.org' viewBox='0 0 900 320'>
-  <g fill='none' stroke='COLOR' stroke-width='4.5' opacity='0.15'>
+SVG_BRONCO = f"""<svg xmlns='{NS}' viewBox='0 0 900 320'>
+  <g fill='none' stroke='COLOR' stroke-width='5.5' opacity='0.34'>
     <path d='M115,230 L115,115 L145,105 L445,105 L475,155 L765,155 L805,180 L815,230 L740,230 A56,56 0 0,0 628,230 L290,230 A56,56 0 0,0 178,230 Z'/>
     <rect x='82' y='132' width='28' height='82' rx='8'/>
     <rect x='145' y='120' width='125' height='48' rx='4'/>
@@ -27,8 +29,8 @@ SVG_BRONCO = """<svg xmlns='http://w3.org' viewBox='0 0 900 320'>
   </g>
 </svg>"""
 
-SVG_TRUCK = """<svg xmlns='http://w3.org' viewBox='0 0 920 320'>
-  <g fill='none' stroke='COLOR' stroke-width='4' opacity='0.14'>
+SVG_TRUCK = f"""<svg xmlns='{NS}' viewBox='0 0 920 320'>
+  <g fill='none' stroke='COLOR' stroke-width='5' opacity='0.32'>
     <path d='M75,230 L75,155 L345,155 L365,98 L610,98 L645,152 L830,158 L855,190 L855,230 L765,230 A54,54 0 0,0 657,230 L275,230 A54,54 0 0,0 167,230 Z'/>
     <rect x='382' y='112' width='105' height='44' rx='4'/>
     <rect x='502' y='112' width='102' height='44' rx='4'/>
@@ -39,8 +41,8 @@ SVG_TRUCK = """<svg xmlns='http://w3.org' viewBox='0 0 920 320'>
   </g>
 </svg>"""
 
-SVG_FORDGT = """<svg xmlns='http://w3.org' viewBox='0 0 900 320'>
-  <g fill='none' stroke='COLOR' stroke-width='4' opacity='0.15'>
+SVG_FORDGT = f"""<svg xmlns='{NS}' viewBox='0 0 900 320'>
+  <g fill='none' stroke='COLOR' stroke-width='5' opacity='0.34'>
     <path d='M65,225 L105,182 L255,168 L385,112 L565,112 L715,165 L845,188 L855,222 L750,232 A50,50 0 0,0 650,232 L265,232 A50,50 0 0,0 165,232 L75,232 Z'/>
     <path d='M295,162 L395,122 L545,122 L625,162 Z'/>
     <path d='M220,168 C255,130 320,122 365,122'/>
@@ -52,22 +54,22 @@ SVG_FORDGT = """<svg xmlns='http://w3.org' viewBox='0 0 900 320'>
 </svg>"""
 
 TRIM_CONFIG = {
-    "Profile": ("FORD PLATINUM LUXURY EDITION", "Satin Chrome & Obsidian Slate Executive Command", "#e2e8f0", "#475569", "radial-gradient(circle at 20% 0%, #263348 0%, #0a0e17 62%)", "rgba(30, 41, 59, 0.86)", SVG_TRUCK),
-    "Daily": ("F-150 TREMOR OFF-ROAD EDITION", "Active Orange & Matte Trail Charcoal Tactical Ops", "#fb923c", "#ea580c", "radial-gradient(circle at 25% 0%, #4a1808 0%, #120b08 62%)", "rgba(42, 20, 11, 0.86)", SVG_TRUCK),
-    "Inventory": ("F-250 SUPER DUTY LIMITED", "Highland Chrome & Deep Cobalt Heavy-Duty Showroom", "#60a5fa", "#1d4ed8", "radial-gradient(circle at 25% 0%, #172a66 0%, #080d1c 62%)", "rgba(15, 28, 62, 0.88)", SVG_TRUCK),
-    "Posts": ("ROUSH STAGE 3 PERFORMANCE", "Signature Jack Roush Crimson & Carbon Fiber Broadcast", "#f87171", "#b91c1c", "radial-gradient(circle at 80% 0%, #590818 0%, #14070a 62%)", "rgba(48, 12, 18, 0.88)", SVG_MUSTANG),
-    "Email/Text": ("FORD ST-LINE SPORT EDITION", "Stealth Magnetic Gray & Track-Red Contrast Stitching", "#fb7185", "#e11d48", "radial-gradient(circle at 50% 0%, #3b1224 0%, #110b0e 62%)", "rgba(38, 17, 26, 0.88)", SVG_MUSTANG),
-    "Lenny": ("MUSTANG DARK HORSE // BLUE EMBER", "Iridescent Teal, Midnight Indigo & Sinister Chrome AI", "#22d3ee", "#4338ca", "radial-gradient(circle at 70% 0%, #162b56 0%, #231647 48%, #070812 100%)", "rgba(20, 25, 58, 0.88)", SVG_MUSTANG),
-    "Objections/Playbook": ("SHELBY GT500 COBRA EDITION", "Guardsman Racing Blue & Wimbledon White Stripes", "#38bdf8", "#0047ab", "radial-gradient(circle at 20% 0%, #003a94 0%, #071022 62%)", "rgba(9, 27, 60, 0.88)", SVG_MUSTANG),
-    "Desking": ("KING RANCH SADDLE EDITION", "Mesa Antique Leather Bronze & Heritage Gold Finance", "#f59e0b", "#92400e", "radial-gradient(circle at 30% 0%, #47230a 0%, #140c06 62%)", "rgba(44, 24, 11, 0.88)", SVG_TRUCK),
-    "CRM": ("BRONCO RAPTOR BAJA EDITION", "Code Orange & Desert Sand Off-Road Pipeline", "#fbbf24", "#d97706", "radial-gradient(circle at 75% 0%, #4a2d07 0%, #141009 62%)", "rgba(42, 29, 13, 0.88)", SVG_BRONCO),
-    "Chat": ("F-150 LIGHTNING PLATINUM", "Glacier Electric Cyan & High-Voltage Cobalt Comms", "#38bdf8", "#0284c7", "radial-gradient(circle at 20% 0%, #083858 0%, #07111d 62%)", "rgba(11, 36, 58, 0.88)", SVG_TRUCK),
-    "Salesboard": ("MUSTANG MACH 1 TRACK PACK", "Fighter Jet Gray & Heritage Orange Leaderboard", "#f97316", "#c2410c", "radial-gradient(circle at 75% 0%, #421d09 0%, #0f1115 62%)", "rgba(36, 24, 17, 0.88)", SVG_MUSTANG),
-    "Deal Miner": ("FORD GT HERITAGE EDITION", "Gulf Racing Blue & Marigold Orange Acquisition Engine", "#38bdf8", "#ea580c", "radial-gradient(circle at 50% 0%, #0e547d 0%, #24160e 58%, #090a0f 100%)", "rgba(17, 31, 48, 0.88)", SVG_FORDGT),
+    "Profile": ("FORD PLATINUM LUXURY EDITION", "Satin Chrome & Obsidian Slate Executive Command", "#e2e8f0", "#475569", "radial-gradient(circle at 20% 0%, #263348 0%, #0a0e17 62%)", "rgba(30, 41, 59, 0.80)", SVG_TRUCK),
+    "Daily": ("F-150 TREMOR OFF-ROAD EDITION", "Active Orange & Matte Trail Charcoal Tactical Ops", "#fb923c", "#ea580c", "radial-gradient(circle at 25% 0%, #4a1808 0%, #120b08 62%)", "rgba(42, 20, 11, 0.80)", SVG_TRUCK),
+    "Inventory": ("F-250 SUPER DUTY LIMITED", "Highland Chrome & Deep Cobalt Heavy-Duty Showroom", "#60a5fa", "#1d4ed8", "radial-gradient(circle at 25% 0%, #172a66 0%, #080d1c 62%)", "rgba(15, 28, 62, 0.82)", SVG_TRUCK),
+    "Posts": ("ROUSH STAGE 3 PERFORMANCE", "Signature Jack Roush Crimson & Carbon Fiber Broadcast", "#f87171", "#b91c1c", "radial-gradient(circle at 80% 0%, #590818 0%, #14070a 62%)", "rgba(48, 12, 18, 0.82)", SVG_MUSTANG),
+    "Email/Text": ("FORD ST-LINE SPORT EDITION", "Stealth Magnetic Gray & Track-Red Contrast Stitching", "#fb7185", "#e11d48", "radial-gradient(circle at 50% 0%, #3b1224 0%, #110b0e 62%)", "rgba(38, 17, 26, 0.82)", SVG_MUSTANG),
+    "Lenny": ("MUSTANG DARK HORSE // BLUE EMBER", "Iridescent Teal, Midnight Indigo & Sinister Chrome AI", "#22d3ee", "#4338ca", "radial-gradient(circle at 70% 0%, #162b56 0%, #231647 48%, #070812 100%)", "rgba(20, 25, 58, 0.82)", SVG_MUSTANG),
+    "Objections/Playbook": ("SHELBY GT500 COBRA EDITION", "Guardsman Racing Blue & Wimbledon White Stripes", "#38bdf8", "#0047ab", "radial-gradient(circle at 20% 0%, #003a94 0%, #071022 62%)", "rgba(9, 27, 60, 0.82)", SVG_MUSTANG),
+    "Desking": ("KING RANCH SADDLE EDITION", "Mesa Antique Leather Bronze & Heritage Gold Finance", "#f59e0b", "#92400e", "radial-gradient(circle at 30% 0%, #47230a 0%, #140c06 62%)", "rgba(44, 24, 11, 0.82)", SVG_TRUCK),
+    "CRM": ("BRONCO RAPTOR BAJA EDITION", "Code Orange & Desert Sand Off-Road Pipeline", "#fbbf24", "#d97706", "radial-gradient(circle at 75% 0%, #4a2d07 0%, #141009 62%)", "rgba(42, 29, 13, 0.82)", SVG_BRONCO),
+    "Chat": ("F-150 LIGHTNING PLATINUM", "Glacier Electric Cyan & High-Voltage Cobalt Comms", "#38bdf8", "#0284c7", "radial-gradient(circle at 20% 0%, #083858 0%, #07111d 62%)", "rgba(11, 36, 58, 0.82)", SVG_TRUCK),
+    "Salesboard": ("MUSTANG MACH 1 TRACK PACK", "Fighter Jet Gray & Heritage Orange Leaderboard", "#f97316", "#c2410c", "radial-gradient(circle at 75% 0%, #421d09 0%, #0f1115 62%)", "rgba(36, 24, 17, 0.82)", SVG_MUSTANG),
+    "Deal Miner": ("FORD GT HERITAGE EDITION", "Gulf Racing Blue & Marigold Orange Acquisition Engine", "#38bdf8", "#ea580c", "radial-gradient(circle at 50% 0%, #0e547d 0%, #24160e 58%, #090a0f 100%)", "rgba(17, 31, 48, 0.82)", SVG_FORDGT),
 }
 
 def apply_ford_brand_theme(active_nav: str = "") -> None:
-    """Apply bespoke Ford flagship trim styling + vehicle silhouette watermark matched to active_nav."""
+    """Apply bespoke Ford flagship trim styling + visible vehicle silhouette watermark."""
     chosen = TRIM_CONFIG["Inventory"]
     for key, cfg in TRIM_CONFIG.items():
         if key.lower() in str(active_nav).lower():
@@ -85,24 +87,23 @@ def apply_ford_brand_theme(active_nav: str = "") -> None:
     background: {bg_grad} !important;
     color: #f1f5f9 !important;
 }}
-/* Fixed Vehicle Silhouette Watermark Layer */
-[data-testid="stMain"]::after {{
-    content: "";
+.ford-vehicle-watermark {{
     position: fixed;
-    right: 2vw;
-    bottom: 2vh;
-    width: min(78vw, 960px);
-    height: 340px;
+    right: 1.5vw;
+    bottom: 1.5vh;
+    width: min(82vw, 1020px);
+    height: 360px;
     background-image: url("{svg_uri}");
     background-repeat: no-repeat;
     background-position: right bottom;
     background-size: contain;
     pointer-events: none;
     z-index: 0;
+    filter: drop-shadow(0 0 18px {accent}44);
 }}
 [data-testid="stMainBlockContainer"] {{
     position: relative;
-    z-index: 1;
+    z-index: 2;
 }}
 [data-testid="stHeader"] {{
     background: rgba(8, 12, 20, 0.78) !important;
@@ -133,6 +134,7 @@ div[role="radiogroup"] label p {{
 }}
 div[data-testid="stVerticalBlockBorderWrapper"] {{
     background: {card_bg} !important;
+    backdrop-filter: blur(6px);
     border: 1px solid {accent}66 !important;
     border-top: 3px solid {accent} !important;
     border-radius: 14px !important;
@@ -178,6 +180,7 @@ div.stButton > button, div.stLinkButton > a {{
     color: #cbd5e1;
 }}
 </style>
+<div class="ford-vehicle-watermark"></div>
 <div class="ford-trim-strip">
 <span class="ford-trim-badge">&#9733; {trim_title}</span>
 <span class="ford-trim-desc">{trim_sub}</span>
