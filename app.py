@@ -412,8 +412,9 @@ st.markdown(f"""
     font-family: 'Great Vibes', 'Brush Script MT', 'Segoe Script', cursive;
     font-size: 32px;
     letter-spacing: 0.8px;
-    padding: 4px 16px 6px 16px;
-    margin: -18px 0 10px 0;
+    padding: 10px 16px 12px 16px;
+    margin: 14px 0 10px 0;
+    line-height: 1.3;
     border-radius: 10px;
     border: 1px solid rgba(255, 255, 255, 0.25);
     box-shadow: 0 4px 14px rgba(0, 27, 54, 0.45);
