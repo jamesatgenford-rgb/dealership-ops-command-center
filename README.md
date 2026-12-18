@@ -1,4 +1,4 @@
-# Dealership Operations & Sales Command Center
+# UpGrid ? Dealership Operations & Sales Command Center
 
 A full-stack automotive retail operations platform built with **Python**, **FastAPI**, **Streamlit**, **SQLite**, and **Playwright**. Designed to automate live dealership inventory ingestion, CRM lead enrichment, AI-assisted sales desking, social media distribution, and self-healing system telemetry.
 

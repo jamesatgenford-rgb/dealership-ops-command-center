@@ -7,7 +7,7 @@ import pandas as pd
 import qrcode
 from io import BytesIO
 
-st.set_page_config(page_title="Generations Ford | Top Sales Command Center", page_icon="🚘", layout="wide", initial_sidebar_state="collapsed")
+st.set_page_config(page_title="UpGrid | Generations Ford Command Center", page_icon="🚘", layout="wide", initial_sidebar_state="collapsed")
 
 st.markdown("""
 <style>
