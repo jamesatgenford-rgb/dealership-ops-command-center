@@ -439,12 +439,15 @@ nav_options = [
     "\U0001F4AC Chat",
     "\U0001F4CA Salesboard",
 ] + (["\u26CF\uFE0F Deal Miner"] if CUR_USER == "bryce" else [])
-if "pinned_nav" not in st.session_state or st.session_state["pinned_nav"] not in nav_options:
-    st.session_state["pinned_nav"] = nav_options[1]
-_picked_nav = st.segmented_control("Navigation", nav_options, default=st.session_state["pinned_nav"], label_visibility="collapsed", key="top_nav_bar")
-if _picked_nav:
-    st.session_state["pinned_nav"] = _picked_nav
-active_nav = st.session_state["pinned_nav"]
+if "active_tab" not in st.session_state or st.session_state["active_tab"] not in nav_options:
+    st.session_state["active_tab"] = nav_options[1]
+_nav_cols = st.columns(len(nav_options))
+for _idx, _opt in enumerate(nav_options):
+    _is_cur = (st.session_state["active_tab"] == _opt)
+    if _nav_cols[_idx].button(_opt, key=f"nav_btn_{_idx}", use_container_width=True, type=("primary" if _is_cur else "secondary")):
+        st.session_state["active_tab"] = _opt
+        st.rerun()
+active_nav = st.session_state["active_tab"]
 
 from core.roush_guide import render_roush_button_and_drawer
 render_roush_button_and_drawer()
@@ -712,81 +715,8 @@ elif active_nav == "\u2705 Daily":
             st.rerun()
 
 elif active_nav == "\U0001F698 Inventory":
-    st.subheader("🚘 Generations Ford Live Inventory")
-    inv_list, is_live = fetch_generations_inventory()
-    inv_list = _merge_custom_vehicles(inv_list)
-    ic1, ic2, ic3, ic4 = st.columns([2, 1.5, 1.5, 1])
-    search_q = ic1.text_input("🔍 Search Model, Trim, Stock #, or Year", placeholder="F-150, Bronco, ROUSH, Shelby...")
-    filter_type = ic2.selectbox("Category", ["All", "New", "Used", "ROUSH", "Shelby"])
-    max_price = ic3.number_input("Max Price ($)", min_value=0, value=150000, step=5000)
-    if ic4.button("🔄 Refresh Lot", use_container_width=True):
-        st.cache_data.clear(); st.session_state.pop("ss_inv_data", None); st.session_state["force_lot_refresh"] = True
-        st.rerun()
-
-    if is_live:
-        st.success("✅ Connected live to generationsford.com")
-    else:
-        st.info("ℹ️ Showing Generations Ford lot feed (click Refresh Lot anytime or open generationsford.com below).")
-    st.link_button("🌐 Open generationsford.com in Chrome", "https://" + "https://generationsford.com")
-
-    conn_cv = sqlite3.connect(DB_PATH)
-    conn_cv.execute("CREATE TABLE IF NOT EXISTS custom_vehicles (url TEXT PRIMARY KEY, badge TEXT, data_json TEXT)")
-    conn_cv.commit()
-    with st.expander("➕ Add or Manage ROUSH / Shelby / Custom Links", expanded=False):
-        ac1, ac2, ac3, ac4 = st.columns([2.6, 1.1, 1.1, 1])
-        add_url = ac1.text_input("Vehicle URL", placeholder="https://generationsford.com...", key="add_v_url")
-        add_badge = ac2.selectbox("Tag As", ["ROUSH", "Shelby", "New", "Used"], key="add_v_badge")
-        add_price = ac3.number_input("Price Override ($)", min_value=0, value=0, step=500, key="add_v_price")
-        if ac4.button("Add Vehicle", use_container_width=True, key="btn_add_v") and add_url.strip():
-            import json
-            from live_inv import _parse_vdp
-            clean_u = add_url.strip().split("?")[0]
-            parsed = _parse_vdp(clean_u) or {"stock": clean_u[-8:].upper(), "vin": "", "condition": "New", "badge": add_badge, "year": 2026, "make": "Ford", "model": add_badge + " Build", "trim": "", "price": 0, "miles": 0, "url": clean_u, "img": ""}
-            parsed["badge"] = add_badge
-            if add_price > 0: parsed["price"] = int(add_price)
-            c_add = sqlite3.connect(DB_PATH)
-            c_add.execute("INSERT OR REPLACE INTO custom_vehicles VALUES (?, ?, ?)", (clean_u, add_badge, json.dumps(parsed)))
-            c_add.commit(); c_add.close(); st.rerun()
-        c_ls = sqlite3.connect(DB_PATH)
-        s_rows = c_ls.execute("SELECT url, badge, data_json FROM custom_vehicles").fetchall()
-        c_ls.close()
-        if s_rows:
-            import json as _j2
-            for r_u, r_b, r_js in s_rows:
-                ro = _j2.loads(r_js)
-                rc1, rc2 = st.columns([4, 1])
-                rc1.write(f"**[{r_b}]** {ro.get('year')} {ro.get('model')} — #{ro.get('stock')} (${ro.get('price',0):,})")
-                if rc2.button("🗑️ Remove", key=f"del_{r_u}"):
-                    cd = sqlite3.connect(DB_PATH); cd.execute("DELETE FROM custom_vehicles WHERE url=?", (r_u,)); cd.commit(); cd.close(); st.rerun()
-    filtered = []
-    for v in inv_list:
-        if filter_type != "All" and v["badge"].lower() != filter_type.lower() and v["condition"].lower() != filter_type.lower():
-            continue
-        if v["price"] > 0 and v["price"] > max_price:
-            continue
-        blob = f"{v['year']} {v['make']} {v['model']} {v['trim']} {v['stock']} {v['badge']}".lower()
-        if search_q and search_q.lower() not in blob:
-            continue
-        filtered.append(v)
-
-    page_size = 18
-    total_pages = max(1, (len(filtered) + page_size - 1) // page_size)
-    pg_c1, pg_c2 = st.columns([3, 1])
-    pg_c1.write(f"Showing **{len(filtered)}** vehicles")
-    inv_page = pg_c2.number_input("Page", min_value=1, max_value=total_pages, value=1, step=1, key="inv_pg_sel") if total_pages > 1 else 1
-    page_items = filtered[(inv_page - 1) * page_size : inv_page * page_size]
-    cols = st.columns(3)
-    for idx, v in enumerate(page_items):
-        with cols[idx % 3]:
-            with st.container(border=True):
-                if v.get("img"):
-                    st.markdown(f'<img src="{v["img"]}" loading="lazy" style="width:100%;height:175px;object-fit:cover;border-radius:6px;margin-bottom:8px;">', unsafe_allow_html=True)
-                else:
-                    st.info("Photo Coming Soon")
-                st.markdown(f"**{v['year']} {v['make']} {v['model']}**")
-                st.caption(f"{v['trim']} • Stock: `{v['stock']}` • `{v['badge']}`")
-                st.markdown(f"### {'$' + format(v['price'], ',') if v['price'] > 0 else 'Call for Price'}")
-                st.link_button("View on Website", v["url"], use_container_width=True)
+    from core.ui_inventory import render_inventory_tab
+    render_inventory_tab(DB_PATH, fetch_generations_inventory, _merge_custom_vehicles)
 
 elif active_nav == "\U0001F525 Posts":
     st.subheader("📣 Daily 2-Vehicle Auto-Spotlight & Safe Facebook Marketplace Poster")
