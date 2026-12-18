@@ -443,6 +443,9 @@ nav_options = [
 ] + (["\u26CF\uFE0F Deal Miner"] if CUR_USER == "bryce" else [])
 active_nav = st.segmented_control("Navigation", nav_options, default=nav_options[1], label_visibility="collapsed", key="top_nav_bar") or nav_options[1]
 
+from core.ui_theme import apply_ford_brand_theme
+apply_ford_brand_theme(active_nav)
+
 if active_nav == "\U0001F464 Profile":
     st.subheader("\U0001F464 My Sales Dashboard, QR Card & Settings")
     st.markdown("### 🚘 Generations Ford")
