@@ -193,6 +193,13 @@ class DealJacketRepository:
             msg = f"Marked BAD LEAD: {reason.strip() or 'No reason specified'}" if is_bad else "Restored from Bad Lead status"
             conn.execute("INSERT INTO deal_notes (lead_id, channel, author, body, created_at) VALUES (?, 'Manager', ?, ?, ?)", (lead_id, actor, msg, now))
 
+
+    def delete_customer_forever(self, lead_id: int) -> None:
+        with self._connect() as conn:
+            for tbl in ("deal_checklist", "we_owe_items", "deal_notes", "deal_jackets"):
+                conn.execute(f"DELETE FROM {tbl} WHERE lead_id = ?", (lead_id,))
+            conn.execute("DELETE FROM leads WHERE id = ?", (lead_id,))
+
     def add_we_owe(self, lead_id: int, description: str, approved_by: str) -> None:
         if description.strip():
             self.ensure_jacket(lead_id)

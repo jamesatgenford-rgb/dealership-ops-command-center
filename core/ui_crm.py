@@ -7,7 +7,7 @@ from core.deal_jacket import DealJacketRepository, MANAGER_ROLES, WV_DEAL_JACKET
 def render_crm_tab(db_path: str, cur_user: str, cur_role: str, rep_name: str) -> None:
     dj_repo = DealJacketRepository(db_path)
     is_mgr = (cur_role in MANAGER_ROLES) or (cur_user == "bryce")
-    st.subheader("?? UpGrid CRM - Customer Dashboard & Official Deal Jackets")
+    st.subheader("\U0001F3C1 UpGrid CRM - Customer Dashboard & Official Deal Jackets")
     conn = sqlite3.connect(db_path)
     all_staff = conn.execute("SELECT username, full_name FROM users ORDER BY full_name").fetchall()
     recent_pencils = conn.execute("SELECT id, pushed_by, customer_name, vehicle, sale_price, trade_allowance, trade_payoff, cash_down, doc_fees, apr, wv_credit, manager_notes, pushed_at FROM pushed_pencils WHERE target_user=? ORDER BY id DESC LIMIT 5", (cur_user,)).fetchall()
@@ -166,7 +166,7 @@ def render_crm_tab(db_path: str, cur_user: str, cur_role: str, rep_name: str) ->
             with pc2:
                 from core.pdf_deal_jacket import generate_official_deal_jacket_pdf
                 official_pdf = generate_official_deal_jacket_pdf(jk, rep_name=rep_name)
-                st.download_button("?? Download / Print Official Deal Jacket PDF (Exact Forms)", data=official_pdf, file_name=f"Generations_Official_Deal_Jacket_{sel_id}.pdf", mime="application/pdf", use_container_width=True, type="primary", key=f"dl_official_pdf_{sel_id}")
+                st.download_button(" Download / Print Official Deal Jacket PDF (Exact Forms)", data=official_pdf, file_name=f"Generations_Official_Deal_Jacket_{sel_id}.pdf", mime="application/pdf", use_container_width=True, type="primary", key=f"dl_official_pdf_{sel_id}")
         t_cred, t_info, t_trade, t_weowe, t_wvdoc, t_mgr = st.tabs(["Credit App (5-Step)", "Stock # & Temp Tag", "Trade-In Sheet", "We Owe", "WV DMV 6-Section Checklist", "Status & Manager Controls"])
         with t_cred:
             other_leads = {f"{x['name']} ({x['phone'] or 'No Phone'})": x for x in all_leads if x["id"] != sel_id}
@@ -352,3 +352,10 @@ def render_crm_tab(db_path: str, cur_user: str, cur_role: str, rep_name: str) ->
                     if st.button("Mark Bad Lead", key=f"mb_btn_{sel_id}", use_container_width=True):
                         dj_repo.set_bad_lead(sel_id, True, b_rsn, f"{rep_name} ({cur_role})")
                         st.rerun()
+                st.markdown("---")
+                st.error("Danger Zone: Deleting a customer permanently removes their entire Deal Jacket, notes, Credit App, and We Owe history. Once gone, it is gone.")
+                sure_chk = st.checkbox("Are you sure? I understand this cannot be undone.", key=f"del_sure_{sel_id}")
+                if st.button("Permanently Delete Customer", key=f"del_forever_{sel_id}", type="primary", disabled=(not sure_chk), use_container_width=True):
+                    dj_repo.delete_customer_forever(sel_id)
+                    st.session_state.pop("selected_crm_lead_id", None)
+                    st.rerun()
