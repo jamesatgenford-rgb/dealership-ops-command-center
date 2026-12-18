@@ -1,5 +1,7 @@
 ﻿# Dealership Sales Operations & Autonomous Deal-Mining Platform
 
+[![CI Verification](https://github.comjamesatgenford-rgb/dealership-ops-command-center/actions/workflows/ci.yml/badge.svg)](https://github.comjamesatgenford-rgb/dealership-ops-command-center/actions/workflows/ci.yml)
+
 [![CI Verification](https://github.com)](https://github.com)
 
 A full-stack internal SaaS platform built to automate dealership inventory syncing, desking payment calculations, CRM lead scoring, multi-region private-party vehicle acquisition, and self-healing system observability.
