@@ -397,6 +397,31 @@ work_phone = get_setting("work_phone") or "304-562-3315"
 
 st.markdown(f"""
 <style>
+@import url('https://googleapis.com');
+[data-testid="stHeader"] {
+    background: linear-gradient(90deg, #001B36 0%, #00274C 50%, #003B73 100%) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.22) !important;
+}
+[data-testid="stHeader"] * {
+    color: #FFFFFF !important;
+}
+.gf-welcome-strip {
+    background: linear-gradient(90deg, #001B36 0%, #00274C 50%, #003B73 100%);
+    color: #FFFFFF;
+    text-align: center;
+    font-family: 'Great Vibes', 'Brush Script MT', 'Segoe Script', cursive;
+    font-size: 32px;
+    letter-spacing: 0.8px;
+    padding: 4px 16px 6px 16px;
+    margin: -18px 0 10px 0;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    box-shadow: 0 4px 14px rgba(0, 27, 54, 0.45);
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+</style>
+<div class="gf-welcome-strip">Welcome, {rep_name}</div>
+<style>
 [data-testid="stAppViewContainer"]::before {{
     content: ""; position: fixed; top: 55%; left: 56%; width: 82vw; max-width: 1050px; height: 480px;
     transform: translate(-50%, -50%); opacity: 0.11; pointer-events: none; z-index: 0;
