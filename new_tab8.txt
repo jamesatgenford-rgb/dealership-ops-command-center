@@ -1,0 +1,113 @@
+with tabs[7]:
+    st.subheader("🧮 Generations Ford Desking & Four-Square Pencil")
+    st.caption(f"Logged in as: **{rep_name}** • Role: **{CUR_ROLE}**")
+
+    def render_gf_worksheet(cust_name, sales_rep, veh_title, msrp_v, sell_v, trade_a, trade_p, gov_v, doc_v, rate_v, wv_cred, tiers_str, notes_txt="", pushed_meta=""):
+        tiers = [int(x.strip().replace("$","").replace(",","")) for x in str(tiers_str).split(",") if x.strip().replace("$","").replace(",","").isdigit()] or [5000, 10000, 15000]
+        base_down = tiers[0]
+        total_tax = max(sell_v - (trade_a if wv_cred else 0), 0) * 0.06
+        net_trade = trade_a - trade_p
+        amt_fin_base = max(sell_v + total_tax + gov_v + doc_v - net_trade - base_down, 0)
+        rows_html = ""
+        for idx_d, d_amt in enumerate(tiers):
+            af = max(sell_v + total_tax + gov_v + doc_v - net_trade - d_amt, 0)
+            cells = ""
+            for term in (60, 72, 84):
+                mr = (rate_v / 100) / 12
+                pmt = (af / term) if mr == 0 else af * (mr * (1 + mr) ** term) / ((1 + mr) ** term - 1)
+                low_p, high_p = max(int(pmt - 10), 0), int(pmt + 10)
+                hi_bg = "background:#CBD5E1;font-weight:800;" if (idx_d == 0 and term == 84) else "font-weight:700;"
+                cells += f'<td style="border:1px solid #64748B;padding:10px;text-align:center;font-size:1.05rem;{hi_bg}">${low_p:,} - ${high_p:,}</td>'
+            rows_html += f'<tr><td style="border:1px solid #64748B;padding:10px;text-align:center;font-weight:700;background:#E2E8F0;">${d_amt:,}</td>{cells}</tr>'
+        trade_row = f'<tr><td style="border:1px solid #64748B;padding:6px 10px;font-weight:600;">Net Trade Equity</td><td style="border:1px solid #64748B;padding:6px 10px;text-align:right;font-weight:700;">${net_trade:,.2f}</td></tr>' if (trade_a > 0 or trade_p > 0) else ""
+        note_banner = f'<div style="background:#FEF3C7;border-left:4px solid #D97706;padding:8px 12px;margin-top:8px;font-size:0.92rem;"><strong>Desk Note:</strong> {notes_txt}</div>' if notes_txt else ""
+        sheet_html = f"""<div style="background:#F8FAFC;border:2px solid #334155;border-radius:8px;padding:16px;color:#0F172A;margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #00274C;padding-bottom:8px;margin-bottom:10px;">
+                <div><span style="font-size:1.25rem;font-weight:900;color:#00274C;">GENERATIONS FORD</span> <span style="font-size:0.8rem;color:#475569;">HURRICANE, WV • I-64 EXIT 34</span></div>
+                <div style="text-align:right;font-size:0.9rem;"><strong>Customer:</strong> {cust_name} &nbsp;|&nbsp; <strong>Salesperson:</strong> {sales_rep}<br><span style="color:#64748B;font-size:0.8rem;">{pushed_meta}</span></div>
+            </div>
+            <div style="font-size:1.15rem;font-weight:800;margin-bottom:10px;color:#1E293B;">🚘 {veh_title}</div>
+            <div style="display:flex;gap:14px;flex-wrap:wrap;">
+                <div style="flex:1.5;min-width:340px;">
+                    <table style="width:100%;border-collapse:collapse;background:#FFFFFF;">
+                        <thead>
+                            <tr style="background:#CBD5E1;color:#0F172A;"><th style="border:1px solid #64748B;padding:10px;">Purchase</th><th style="border:1px solid #64748B;padding:10px;">60 Months</th><th style="border:1px solid #64748B;padding:10px;">72 Months</th><th style="border:1px solid #64748B;padding:10px;">84 Months</th></tr>
+                            <tr style="background:#E2E8F0;font-size:0.82rem;color:#334155;"><th style="border:1px solid #64748B;padding:4px;">$ Down</th><th style="border:1px solid #64748B;padding:4px;">Est. $/Monthly</th><th style="border:1px solid #64748B;padding:4px;">Est. $/Monthly</th><th style="border:1px solid #64748B;padding:4px;">Est. $/Monthly</th></tr>
+                        </thead><tbody>{rows_html}</tbody>
+                    </table>
+                </div>
+                <div style="flex:1;min-width:240px;">
+                    <table style="width:100%;border-collapse:collapse;background:#E2E8F0;font-size:0.95rem;">
+                        <tr><td style="border:1px solid #64748B;padding:6px 10px;font-weight:600;">MSRP/Retail</td><td style="border:1px solid #64748B;padding:6px 10px;text-align:right;font-weight:700;">${msrp_v:,.2f}</td></tr>
+                        <tr><td style="border:1px solid #64748B;padding:6px 10px;font-weight:600;">Selling Price</td><td style="border:1px solid #64748B;padding:6px 10px;text-align:right;font-weight:700;">${sell_v:,.2f}</td></tr>
+                        {trade_row}
+                        <tr><td style="border:1px solid #64748B;padding:6px 10px;font-weight:600;">Government Fee</td><td style="border:1px solid #64748B;padding:6px 10px;text-align:right;font-weight:700;">${gov_v:,.2f}</td></tr>
+                        <tr><td style="border:1px solid #64748B;padding:6px 10px;font-weight:600;">Proc/Doc Fee</td><td style="border:1px solid #64748B;padding:6px 10px;text-align:right;font-weight:700;">${doc_v:,.2f}</td></tr>
+                        <tr><td style="border:1px solid #64748B;padding:6px 10px;font-weight:600;">Total Taxes (6%)</td><td style="border:1px solid #64748B;padding:6px 10px;text-align:right;font-weight:700;">${total_tax:,.2f}</td></tr>
+                        <tr><td style="border:1px solid #64748B;padding:6px 10px;font-weight:600;">Cash Down</td><td style="border:1px solid #64748B;padding:6px 10px;text-align:right;font-weight:700;">${base_down:,.2f}</td></tr>
+                        <tr style="background:#CBD5E1;"><td style="border:1px solid #64748B;padding:8px 10px;font-weight:800;">Amount Financed</td><td style="border:1px solid #64748B;padding:8px 10px;text-align:right;font-weight:800;">${amt_fin_base:,.2f}</td></tr>
+                    </table>
+                </div>
+            </div>{note_banner}
+        </div>"""
+        st.markdown(sheet_html, unsafe_allow_html=True)
+    if CUR_ROLE in ("Admin", "Sales Manager", "Finance") or CUR_USER == "bryce":
+        st.success("🔓 **Desk Access Unlocked:** Configure the Four-Square Worksheet below and push it to your salesperson.")
+        dc1, dc2, dc3 = st.columns(3)
+        with dc1:
+            msrp_in = st.number_input("MSRP / Retail ($)", min_value=1000, value=78940, step=500)
+            sale_price = st.number_input("Selling Price ($)", min_value=1000, value=78940, step=500)
+            down_tiers_in = st.text_input("3 Cash Down Tiers ($)", value="5000, 10000, 15000")
+        with dc2:
+            trade_allowance = st.number_input("Trade-In Allowance ($)", min_value=0, value=0, step=500)
+            trade_payoff = st.number_input("Trade-In Payoff Owed ($)", min_value=0, value=0, step=500)
+            apr = st.slider("Estimated APR (%)", min_value=0.0, max_value=24.9, value=6.99, step=0.25)
+        with dc3:
+            gov_fee_in = st.number_input("Government Fee ($)", min_value=0, value=124, step=10)
+            doc_fees = st.number_input("Proc / Doc Fee ($)", min_value=0, value=575, step=25)
+            wv_credit = st.checkbox("Apply WV 6% Trade-In Tax Credit", value=True)
+        st.markdown("#### 👁️ Live Worksheet Preview")
+        render_gf_worksheet("Preview Customer", rep_name, "Vehicle Preview", msrp_in, sale_price, trade_allowance, trade_payoff, gov_fee_in, doc_fees, apr, wv_credit, down_tiers_in)
+        st.markdown("#### 📤 Push This Pencil Directly to a Salesperson")
+        conn = sqlite3.connect(DB_PATH)
+        reps = conn.execute("SELECT username, full_name FROM users ORDER BY full_name").fetchall()
+        conn.close()
+        rep_map = {f"{fn} (@{un})": (un, fn) for un, fn in reps}
+        with st.form("push_pencil_form", clear_on_submit=True):
+            pc1, pc2, pc3 = st.columns(3)
+            target_rep_lbl = pc1.selectbox("Send to Salesperson *", list(rep_map.keys()))
+            p_cust = pc2.text_input("Customer Name *", placeholder="e.g., Mike Johnson")
+            p_veh = pc3.text_input("Vehicle / VIN / Stock # *", placeholder="e.g., 2027 Ford Super Duty F-250 SRW")
+            p_notes = st.text_input("Desk Notes / Stips (Optional)")
+            if st.form_submit_button("🚀 Push Four-Square Pencil to Salesperson", use_container_width=True) and p_cust.strip() and p_veh.strip():
+                t_un, t_fn = rep_map[target_rep_lbl]
+                first_down = int(str(down_tiers_in).split(",")[0].strip().replace("$","").replace(",","") or 5000)
+                conn = sqlite3.connect(DB_PATH)
+                conn.execute("DELETE FROM pushed_pencils WHERE target_user=? AND LOWER(TRIM(customer_name)) != LOWER(TRIM(?))", (t_un, p_cust.strip()))
+                conn.execute("INSERT INTO pushed_pencils (target_user, pushed_by, customer_name, vehicle, sale_price, trade_allowance, trade_payoff, cash_down, doc_fees, apr, wv_credit, manager_notes, pushed_at, msrp, gov_fee, down_tiers) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                             (t_un, f"{rep_name} ({CUR_ROLE})", p_cust.strip(), p_veh.strip(), sale_price, trade_allowance, trade_payoff, first_down, doc_fees, apr, int(wv_credit), p_notes.strip(), datetime.now().strftime("%b %d, %I:%M %p"), msrp_in, gov_fee_in, down_tiers_in))
+                conn.commit()
+                conn.close()
+                st.success(f"✅ Four-Square Pencil pushed to {target_rep_lbl}!")
+    else:
+        st.info("🔒 **Sales View:** Desking is restricted to Sales Managers & Finance. Any pencil pushed to you appears live below.")
+
+    st.divider()
+    st.markdown("#### 📋 Active Customer Pencil Worksheet (Auto-Updates Every 3 Seconds)")
+    @st.fragment(run_every=3)
+    def show_pushed_pencils():
+        conn = sqlite3.connect(DB_PATH)
+        u_names = dict(conn.execute("SELECT username, full_name FROM users").fetchall())
+        if CUR_ROLE in ("Admin", "Sales Manager", "Finance") or CUR_USER == "bryce":
+            rows = conn.execute("SELECT id, target_user, pushed_by, customer_name, vehicle, sale_price, trade_allowance, trade_payoff, cash_down, doc_fees, apr, wv_credit, manager_notes, pushed_at, msrp, gov_fee, down_tiers FROM pushed_pencils ORDER BY id DESC LIMIT 50").fetchall()
+        else:
+            rows = conn.execute("SELECT id, target_user, pushed_by, customer_name, vehicle, sale_price, trade_allowance, trade_payoff, cash_down, doc_fees, apr, wv_credit, manager_notes, pushed_at, msrp, gov_fee, down_tiers FROM pushed_pencils WHERE target_user=? ORDER BY id DESC LIMIT 50", (CUR_USER,)).fetchall()
+        conn.close()
+        if not rows:
+            st.caption("No pencils pushed yet.")
+            return
+        for r in rows:
+            pid, t_user, p_by, c_name, veh, sp, ta, tp, cd, df, rate, wvc, notes, pat, msrp_v, gov_v, dt_str = r
+            render_gf_worksheet(c_name, u_names.get(t_user, t_user), veh, msrp_v if (msrp_v and msrp_v > 0) else sp, sp, ta, tp, gov_v if gov_v is not None else 124.0, df, rate, wvc, dt_str if dt_str else f"{int(cd)},{int(cd)+5000},{int(cd)+10000}", notes, f"Pushed by {p_by} • {pat}")
+    show_pushed_pencils()
+
