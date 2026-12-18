@@ -1,6 +1,6 @@
 ﻿# Dealership Sales Operations & Autonomous Deal-Mining Platform
 
-[![CI Verification](https://github.comjamesatgenford-rgb/dealership-ops-command-center/actions/workflows/ci.yml/badge.svg)](https://github.comjamesatgenford-rgb/dealership-ops-command-center/actions/workflows/ci.yml)
+[![CI Verification](https://github.com-rgb/dealership-ops-command-center/actions/workflows/ci.yml/badge.svg)](https://github.com-rgb/dealership-ops-command-center/actions/workflows/ci.yml)
 
 [![CI Verification](https://github.com)](https://github.com)
 
