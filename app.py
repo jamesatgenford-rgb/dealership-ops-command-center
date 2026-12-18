@@ -439,7 +439,12 @@ nav_options = [
     "\U0001F4AC Chat",
     "\U0001F4CA Salesboard",
 ] + (["\u26CF\uFE0F Deal Miner"] if CUR_USER == "bryce" else [])
-active_nav = st.segmented_control("Navigation", nav_options, default=nav_options[1], label_visibility="collapsed", key="top_nav_bar") or nav_options[1]
+if "pinned_nav" not in st.session_state or st.session_state["pinned_nav"] not in nav_options:
+    st.session_state["pinned_nav"] = nav_options[1]
+_picked_nav = st.segmented_control("Navigation", nav_options, default=st.session_state["pinned_nav"], label_visibility="collapsed", key="top_nav_bar")
+if _picked_nav:
+    st.session_state["pinned_nav"] = _picked_nav
+active_nav = st.session_state["pinned_nav"]
 
 from core.roush_guide import render_roush_button_and_drawer
 render_roush_button_and_drawer()

@@ -16,10 +16,13 @@ def render_crm_tab(db_path: str, cur_user: str, cur_role: str, rep_name: str) ->
     rev_staff = {un: f"{fn} (@{un})" for un, fn in all_staff}
     top_c1, top_c2 = st.columns([2.2, 1.5])
     with top_c1:
-        view_scope = st.radio("View", ["My Assigned Customers", "All Dealership Deals (Manager Floor)"], horizontal=True, key="crm_scope_radio") if is_mgr else "My Assigned Customers"
+        view_scope = st.radio("View", ["My Assigned Customers", "Unassigned Incoming Bucket", "All Dealership Deals (Manager Floor)"], horizontal=True, key="crm_scope_radio") if is_mgr else "My Assigned Customers"
     with top_c2:
         search_q = st.text_input("Quick Search (Name, Phone, Stock #)", placeholder="Type name, phone, or stock #...", key="crm_quick_search").strip().lower()
-    all_leads = dj_repo.list_leads(cur_user, include_all=(view_scope.startswith("All")))
+    if is_mgr and view_scope.startswith("Unassigned"):
+        all_leads = dj_repo.list_leads("unassigned", include_all=False)
+    else:
+        all_leads = dj_repo.list_leads(cur_user, include_all=(view_scope.startswith("All")))
     leads_list = [l for l in all_leads if search_q in f"{l.get('name','')} {l.get('phone','')} {l.get('phone_alt','')} {l.get('stock_number','')} {l.get('vehicle','')}".lower()] if search_q else all_leads
     needs_call = [l for l in all_leads if l.get("needs_called") and not l.get("bad_lead")]
     active_cnt = sum(1 for l in all_leads if not l.get("bad_lead") and l.get("status") not in ("sold", "lost"))
@@ -43,14 +46,19 @@ def render_crm_tab(db_path: str, cur_user: str, cur_role: str, rep_name: str) ->
                 l_veh = st.text_input("Vehicle (e.g., 2026 F-150 ROUSH)")
                 l_stk = st.text_input("Stock # (Optional)")
                 l_source = st.selectbox("Lead Source", ("Walk-In / Lot Up", "Phone Up", "Website Lead", "Facebook Marketplace", "Referral"))
+                assign_opts = {"Unassigned (Manager Bucket - Hidden from Reps)": "unassigned", f"My Queue ({rep_name})": cur_user}
+                assign_opts.update(staff_map)
+                picked_owner = st.selectbox("Assign Customer To", list(assign_opts.keys())) if is_mgr else f"My Queue ({rep_name})"
+                target_owner = assign_opts.get(picked_owner, cur_user)
                 l_notes = st.text_area("Initial Notes", height=64)
                 if st.form_submit_button("Save & Open Customer Dashboard", use_container_width=True) and l_name.strip():
-                    dup = next((x for x in all_leads if (l_phone.strip() and l_phone.strip() in f"{x.get('phone','')} {x.get('phone_alt','')}") or x.get("name", "").strip().lower() == l_name.strip().lower()), None)
+                    floor_pool = dj_repo.list_leads(cur_user, include_all=True)
+                    dup = next((x for x in floor_pool if (l_phone.strip() and l_phone.strip() in f"{x.get('phone','')} {x.get('phone_alt','')}") or x.get("name", "").strip().lower() == l_name.strip().lower()), None)
                     if dup:
                         st.session_state["selected_crm_lead_id"] = dup["id"]
                         st.warning(f"Matched existing customer {dup['name']} - opened their file!")
                         st.rerun()
-                    new_lid = dj_repo.create_lead_with_jacket(name=l_name, phone=l_phone, email=l_email, vehicle=l_veh, source=l_source, score=75, priority="HOT (<5m)", status="new", next_action="Initial outbound call", owner_user=cur_user, author=f"{rep_name} ({cur_role})", phone_alt=l_phone2, stock_number=l_stk, initial_note=l_notes)
+                    new_lid = dj_repo.create_lead_with_jacket(name=l_name, phone=l_phone, email=l_email, vehicle=l_veh, source=l_source, score=75, priority="HOT (<5m)", status="new", next_action="Initial outbound call", owner_user=target_owner, author=f"{rep_name} ({cur_role})", phone_alt=l_phone2, stock_number=l_stk, initial_note=l_notes)
                     st.session_state["selected_crm_lead_id"] = new_lid
                     st.rerun()
         if recent_pencils:
@@ -58,10 +66,16 @@ def render_crm_tab(db_path: str, cur_user: str, cur_role: str, rep_name: str) ->
                 p_opts = {f"{r[2]} - {r[3]}": r for r in recent_pencils}
                 sel_p = st.selectbox("Pencil:", list(p_opts.keys()), key="dj_sync_pick")
                 pr = p_opts[sel_p]
-                if st.button("Import to My Customers", key="sync_to_dj", use_container_width=True):
-                    new_id = dj_repo.create_lead_with_jacket(name=pr[2], phone="", email="", vehicle=pr[3], source="Desk Pencil", score=85, priority="HOT (<5m)", status="appointment", next_action="Follow up on desk pencil", owner_user=cur_user, author=f"{rep_name} ({cur_role})", initial_note=f"Imported desk pencil from {pr[1]} | Price: ${pr[4]:,.0f}")
-                    dj_repo.update_jacket(new_id, {"trade_acv": pr[5], "trade_payoff": pr[6]})
-                    st.session_state["selected_crm_lead_id"] = new_id
+                if st.button("Sync Pencil to Customer Deal Jacket", key="sync_to_dj", use_container_width=True):
+                    pencil_summary = f"Desk Pencil ({pr[1]}): {pr[3]} | Sale: ${pr[4]:,.0f} | Trade ACV: ${pr[5]:,.0f} | Payoff: ${pr[6]:,.0f} | Down: ${pr[7]:,.0f} | APR: {pr[9]}% | Notes: {pr[11] or 'None'}"
+                    existing = next((x for x in all_leads if x.get("name", "").strip().lower() == str(pr[2]).strip().lower()), None)
+                    if existing:
+                        target_id = existing["id"]
+                        dj_repo.add_note(target_id, "Customer File", f"{rep_name} ({cur_role})", pencil_summary)
+                    else:
+                        target_id = dj_repo.create_lead_with_jacket(name=pr[2], phone="", email="", vehicle=pr[3], source="Desk Pencil", score=85, priority="HOT (<5m)", status="appointment", next_action="Follow up on desk pencil", owner_user=cur_user, author=f"{rep_name} ({cur_role})", initial_note=pencil_summary)
+                    dj_repo.update_jacket(target_id, {"trade_acv": pr[5], "trade_payoff": pr[6]})
+                    st.session_state["selected_crm_lead_id"] = target_id
                     st.rerun()
         st.markdown("#### Customer Queue (Click Name)")
         if not leads_list:
