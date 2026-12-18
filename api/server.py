@@ -35,9 +35,9 @@ class DeskingResponse(BaseModel):
 
 
 class ValuationRequest(BaseModel):
-    title: str = Field(..., min_length=3, example="2022 Ford F-250 Super Duty Lariat")
-    ask_price: int = Field(..., gt=0, example=42000)
-    miles: int = Field(65000, ge=0, example=48000)
+    title: str = Field(..., min_length=3, json_schema_extra={"example": "2022 Ford F-250 Super Duty Lariat"})
+    ask_price: int = Field(..., gt=0, json_schema_extra={"example": 42000})
+    miles: int = Field(65000, ge=0, json_schema_extra={"example": 48000})
 
 
 @app.get("/api/v1/health")

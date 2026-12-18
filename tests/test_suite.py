@@ -114,7 +114,7 @@ def test_fastapi_health_and_desking_endpoint():
 def test_fastapi_valuation_endpoint():
     res = client.post(
         "/api/v1/valuation/estimate",
-        json={"title": "2022 Ford F-250 Super Duty Lariat", "ask_price": 41000, "miles": 42000},
+        json={"title": "2022 Ford F-250 Super Duty Lariat", "ask_price": 33000, "miles": 42000},
     )
     assert res.status_code == 200
     data = res.json()
