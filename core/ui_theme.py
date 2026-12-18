@@ -1,201 +1,106 @@
 ﻿import streamlit as st
 
-FORD_OVAL_SVG = """
-<svg width="118" height="46" viewBox="0 0 240 94" xmlns="http://w3.org">
-  <defs>
-    <linearGradient id="fordChrome" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="50%" stop-color="#cbd5e1"/>
-      <stop offset="100%" stop-color="#64748b"/>
-    </linearGradient>
-    <radialGradient id="fordBlue" cx="40%" cy="35%" r="70%">
-      <stop offset="0%" stop-color="#0066cc"/>
-      <stop offset="65%" stop-color="#003478"/>
-      <stop offset="100%" stop-color="#001d4a"/>
-    </radialGradient>
-  </defs>
-  <ellipse cx="120" cy="47" rx="116" ry="43" fill="url(#fordChrome)"/>
-  <ellipse cx="120" cy="47" rx="109" ry="37" fill="url(#fordBlue)"/>
-  <ellipse cx="120" cy="47" rx="103" ry="32" fill="none" stroke="#e2e8f0" stroke-width="2.2"/>
-  <text x="120" y="61" text-anchor="middle" fill="#ffffff"
-        font-family="Georgia, 'Times New Roman', serif" font-style="italic"
-        font-weight="bold" font-size="44" letter-spacing="1">Ford</text>
-</svg>
-"""
+THEMES = [
+    ("PLATINUM LUXURY", "#e2e8f0", "#475569", "radial-gradient(circle at 20% 0%, #1e293b 0%, #090d16 60%)", "rgba(30,41,59,0.88)", "repeating-linear-gradient(90deg, rgba(255,255,255,0.02) 0 12px, transparent 12px 24px)"),
+    ("F-150 TREMOR", "#fb923c", "#ea580c", "radial-gradient(circle at 25% 0%, #431407 0%, #120b08 60%)", "rgba(38,18,10,0.88)", "none"),
+    ("MUSTANG MACH 1", "#f97316", "#64748b", "radial-gradient(circle at 75% 0%, #27272a 0%, #0f1115 60%)", "rgba(28,30,36,0.90)", "repeating-linear-gradient(90deg, rgba(249,115,22,0.04) 0 10px, transparent 10px 22px)"),
+    ("ST-LINE SPORT", "#fb7185", "#e11d48", "radial-gradient(circle at 50% 0%, #31101d 0%, #110b0e 60%)", "rgba(34,16,24,0.90)", "none"),
+    ("DARK HORSE", "#22d3ee", "#4f46e5", "radial-gradient(circle at 70% 0%, #162447 0%, #1e143b 48%, #070812 100%)", "rgba(18,22,52,0.90)", "none"),
+    ("SHELBY GT500", "#60a5fa", "#0047ab", "radial-gradient(circle at 20% 0%, #003380 0%, #071022 60%)", "rgba(8,24,54,0.90)", "repeating-linear-gradient(90deg, rgba(255,255,255,0.035) 0 16px, transparent 16px 32px)"),
+    ("KING RANCH", "#d97706", "#78350f", "radial-gradient(circle at 30% 0%, #3b1d08 0%, #140c06 60%)", "rgba(40,22,10,0.90)", "none"),
+    ("BRONCO RAPTOR", "#fbbf24", "#d97706", "radial-gradient(circle at 75% 0%, #422806 0%, #141009 60%)", "rgba(38,26,12,0.90)", "none"),
+    ("F-150 LIGHTNING", "#38bdf8", "#0284c7", "radial-gradient(circle at 20% 0%, #082f49 0%, #07111d 60%)", "rgba(10,32,52,0.90)", "none"),
+    ("ROUSH STAGE 3", "#ef4444", "#991b1b", "radial-gradient(circle at 80% 0%, #4c0519 0%, #14070a 60%)", "rgba(42,10,16,0.90)", "none"),
+    ("SUPER DUTY LIMITED", "#93c5fd", "#1e3a8a", "radial-gradient(circle at 25% 0%, #172554 0%, #080d1c 60%)", "rgba(14,24,52,0.90)", "none"),
+    ("FORD GT HERITAGE", "#38bdf8", "#f97316", "radial-gradient(circle at 50% 0%, #0c4a6e 0%, #1c120c 58%, #090a0f 100%)", "rgba(16,28,44,0.90)", "none"),
+]
 
 def apply_ford_brand_theme() -> None:
-    """Inject bespoke Generations Ford automotive UI theme with distinct tab styling."""
-    st.markdown(
+    """Inject 12 bespoke Ford high-trim themes mapped to each of the 12 navigation tabs."""
+    rules = [
         """
-        <style>
-        @import url('https://googleapis.com');
+<style>
+.stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
+    background: radial-gradient(circle at 15% 0%, #0d2144 0%, #080c14 60%) !important;
+    color: #f1f5f9 !important;
+    transition: background 0.3s ease !important;
+}
+[data-testid="stHeader"] {
+    background: rgba(8, 12, 20, 0.78) !important;
+    backdrop-filter: blur(12px);
+}
+[role="tablist"] {
+    gap: 6px !important;
+    background: rgba(9, 14, 26, 0.94) !important;
+    padding: 8px !important;
+    border-radius: 14px !important;
+    border: 1px solid rgba(148, 163, 184, 0.22) !important;
+    flex-wrap: wrap !important;
+}
+[role="tab"] {
+    border-radius: 9px !important;
+    padding: 7px 13px !important;
+    font-weight: 700 !important;
+    color: #cbd5e1 !important;
+    border: 1px solid transparent !important;
+}
+div[data-testid="stVerticalBlockBorderWrapper"] {
+    border-radius: 14px !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45) !important;
+}
+div.stButton > button, div.stLinkButton > a {
+    color: #ffffff !important;
+    border-radius: 8px !important;
+    font-weight: 700 !important;
+}
+"""
+    ]
 
-        :root {
-            --ford-navy: #003478;
-            --ford-royal: #0055b8;
-            --ford-cyan: #00a8e8;
-            --bg-dark: #090d16;
-            --card-bg: rgba(17, 25, 40, 0.82);
-            --card-border: rgba(0, 168, 232, 0.25);
-        }
+    for idx, (label, accent, primary, bg_grad, card_bg, stripe) in enumerate(THEMES, start=1):
+        sel = f'[role="tablist"]:first-of-type > [role="tab"]:nth-of-type({idx})[aria-selected="true"]'
+        bg_val = f"{stripe}, {bg_grad}" if stripe != "none" else bg_grad
+        rules.append(f"""
+{sel} {{
+    background: linear-gradient(135deg, {primary}, {accent}) !important;
+    color: #ffffff !important;
+    border: 1px solid {accent} !important;
+    box-shadow: 0 0 16px {accent}88 !important;
+}}
+body:has({sel}) .stApp,
+body:has({sel}) [data-testid="stAppViewContainer"],
+body:has({sel}) [data-testid="stMain"] {{
+    background: {bg_val} !important;
+}}
+body:has({sel}) div[data-testid="stVerticalBlockBorderWrapper"] {{
+    background: {card_bg} !important;
+    border: 1px solid {accent}66 !important;
+    border-top: 3px solid {accent} !important;
+}}
+body:has({sel}) div[data-testid="stMetric"] {{
+    background: {card_bg} !important;
+    border-left: 4px solid {accent} !important;
+}}
+body:has({sel}) div[data-testid="stMetricValue"] {{
+    color: {accent} !important;
+}}
+body:has({sel}) div.stButton > button {{
+    background: linear-gradient(135deg, {primary}, {accent}) !important;
+    border: 1px solid {accent} !important;
+}}
+body:has({sel}) [data-testid="stMainBlockContainer"]::before {{
+    content: "FORD PERFORMANCE EDITION // {label}";
+    display: block;
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: {accent};
+    background: rgba(0, 0, 0, 0.42);
+    border: 1px solid {accent}55;
+    border-radius: 8px;
+    padding: 6px 14px;
+    margin-bottom: 12px;
+}}
+""")
 
-        /* Main App Canvas */
-        .stApp {
-            background: radial-gradient(circle at 12% 0%, #0f2347 0%, #090d16 48%, #060911 100%);
-            color: #f1f5f9;
-            font-family: 'Inter', sans-serif;
-        }
-
-        /* Top Header & Sidebar */
-        header[data-testid="stHeader"] {
-            background: rgba(9, 13, 22, 0.75);
-            backdrop-filter: blur(10px);
-        }
-        section[data-testid="stSidebar"] {
-            background: linear-gradient(180deg, #0b1324 0%, #070b14 100%);
-            border-right: 1px solid rgba(0, 168, 232, 0.2);
-        }
-
-        /* Headings */
-        h1, h2, h3 {
-            font-family: 'Rajdhani', sans-serif !important;
-            letter-spacing: 0.4px;
-            color: #ffffff !important;
-        }
-
-        /* Glassmorphic Borders & Containers */
-        div[data-testid="stVerticalBlockBorderWrapper"] {
-            background: var(--card-bg);
-            border: 1px solid var(--card-border) !important;
-            border-radius: 12px !important;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-            transition: transform 0.16s ease, border-color 0.16s ease;
-        }
-        div[data-testid="stVerticalBlockBorderWrapper"]:hover {
-            border-color: rgba(0, 168, 232, 0.65) !important;
-            transform: translateY(-1px);
-        }
-
-        /* Distinct Color-Coded Navigation Tabs (each tab gets its own accent identity!) */
-        div[data-baseweb="tab-list"] {
-            gap: 6px;
-            background: rgba(11, 18, 32, 0.85);
-            padding: 6px;
-            border-radius: 12px;
-            border: 1px solid rgba(148, 163, 184, 0.15);
-            flex-wrap: wrap;
-        }
-        button[data-baseweb="tab"] {
-            border-radius: 8px !important;
-            padding: 8px 14px !important;
-            font-weight: 600 !important;
-            color: #cbd5e1 !important;
-            transition: all 0.18s ease;
-        }
-        /* Tab 1: Showroom Inventory (Ford Royal Blue) */
-        button[data-baseweb="tab"]:nth-child(1)[aria-selected="true"] {
-            background: linear-gradient(135deg, #003478, #0066cc) !important;
-            color: #ffffff !important;
-            box-shadow: 0 0 14px rgba(0, 102, 204, 0.5);
-        }
-        /* Tab 2: Desking & Payments (Emerald Finance) */
-        button[data-baseweb="tab"]:nth-child(2)[aria-selected="true"] {
-            background: linear-gradient(135deg, #065f46, #10b981) !important;
-            color: #ffffff !important;
-            box-shadow: 0 0 14px rgba(16, 185, 129, 0.45);
-        }
-        /* Tab 3: CRM Pipeline (Performance Amber/Gold) */
-        button[data-baseweb="tab"]:nth-child(3)[aria-selected="true"] {
-            background: linear-gradient(135deg, #92400e, #f59e0b) !important;
-            color: #ffffff !important;
-            box-shadow: 0 0 14px rgba(245, 158, 11, 0.45);
-        }
-        /* Tab 4: Social / Autopost (Electric Cyan) */
-        button[data-baseweb="tab"]:nth-child(4)[aria-selected="true"] {
-            background: linear-gradient(135deg, #0e7490, #06b6d4) !important;
-            color: #ffffff !important;
-            box-shadow: 0 0 14px rgba(6, 182, 212, 0.45);
-        }
-        /* Tab 5: Scoreboard / Leaderboard (Crimson Race Red) */
-        button[data-baseweb="tab"]:nth-child(5)[aria-selected="true"] {
-            background: linear-gradient(135deg, #991b1b, #ef4444) !important;
-            color: #ffffff !important;
-            box-shadow: 0 0 14px rgba(239, 68, 68, 0.45);
-        }
-        /* Tab 6+: Deal Miner & Virtual IT (Midnight Indigo / Violet) */
-        button[data-baseweb="tab"]:nth-child(n+6)[aria-selected="true"] {
-            background: linear-gradient(135deg, #3730a3, #6366f1) !important;
-            color: #ffffff !important;
-            box-shadow: 0 0 14px rgba(99, 102, 241, 0.5);
-        }
-
-        /* Primary Action Buttons */
-        div.stButton > button, div.stLinkButton > a {
-            background: linear-gradient(135deg, #003478 0%, #005eb8 100%) !important;
-            color: #ffffff !important;
-            border: 1px solid rgba(56, 189, 248, 0.4) !important;
-            border-radius: 8px !important;
-            font-weight: 600 !important;
-            letter-spacing: 0.3px;
-            transition: all 0.16s ease !important;
-        }
-        div.stButton > button:hover, div.stLinkButton > a:hover {
-            background: linear-gradient(135deg, #004ba8 0%, #0077e6 100%) !important;
-            border-color: #38bdf8 !important;
-            box-shadow: 0 4px 14px rgba(0, 119, 230, 0.45) !important;
-        }
-
-        /* Metric KPI Cards */
-        div[data-testid="stMetric"] {
-            background: linear-gradient(145deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.65));
-            border: 1px solid rgba(56, 189, 248, 0.25);
-            border-left: 4px solid #00a8e8;
-            padding: 12px 16px;
-            border-radius: 10px;
-        }
-        div[data-testid="stMetricValue"] {
-            color: #38bdf8 !important;
-            font-family: 'Rajdhani', sans-serif !important;
-            font-weight: 700 !important;
-        }
-
-        /* Branded Top Hero Banner */
-        .ford-hero-banner {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: linear-gradient(90deg, rgba(0, 52, 120, 0.88) 0%, rgba(15, 23, 42, 0.92) 65%, rgba(0, 118, 206, 0.45) 100%);
-            border: 1px solid rgba(56, 189, 248, 0.35);
-            border-radius: 14px;
-            padding: 14px 22px;
-            margin-bottom: 16px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-        }
-        .ford-hero-title {
-            font-family: 'Rajdhani', sans-serif;
-            font-size: 1.75rem;
-            font-weight: 700;
-            color: #ffffff;
-            margin: 0;
-            line-height: 1.15;
-        }
-        .ford-hero-sub {
-            font-size: 0.85rem;
-            color: #cbd5e1;
-            margin: 2px 0 0 0;
-        }
-        .ford-live-pill {
-            background: rgba(16, 185, 129, 0.18);
-            border: 1px solid #10b981;
-            color: #34d399;
-            padding: 5px 12px;
-            border-radius: 999px;
-            font-size: 0.78rem;
-            font-weight: 700;
-            letter-spacing: 0.5px;
-        }
-        </style>
-        """,
-        unsafe_allow_html=True,
-    )
-
+    rules.append("</style>")
+    st.markdown("".join(rules), unsafe_allow_html=True)
