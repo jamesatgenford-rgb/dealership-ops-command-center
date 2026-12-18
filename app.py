@@ -1038,19 +1038,19 @@ elif active_nav == "\U0001F9EE Desking":
         _picked_terms = _picked_terms[:5]
     desk_terms = sorted(_picked_terms) if _picked_terms else [72]
     def render_gf_worksheet(cust_name, sales_rep, veh_title, msrp_v, sell_v, trade_a, trade_p, gov_v, doc_v, rate_v, wv_cred, tiers_str, notes_txt="", pushed_meta=""):
-        tiers = [int(x.strip().replace("$","").replace(",","")) for x in str(tiers_str).split(",") if x.strip().replace("$","").replace(",","").isdigit()] or [5000, 10000, 15000]
-        base_down = tiers[0]
-        total_tax = max(sell_v - (trade_a if wv_cred else 0), 0) * 0.06
-        net_trade = trade_a - trade_p
-        amt_fin_base = max(sell_v + total_tax + gov_v + doc_v - net_trade - base_down, 0)
+        from core.desking import calculate_four_square
+        calc = calculate_four_square(sell_v, trade_a, trade_p, gov_v, doc_v, rate_v, wv_cred, tiers_str, desk_terms)
+        base_down = calc["base_down"]
+        total_tax = calc["total_tax"]
+        net_trade = calc["net_trade"]
+        amt_fin_base = calc["amt_fin_base"]
         rows_html = ""
-        for idx_d, d_amt in enumerate(tiers):
-            af = max(sell_v + total_tax + gov_v + doc_v - net_trade - d_amt, 0)
+        for idx_d, row in enumerate(calc["matrix"]):
+            d_amt = row["down_payment"]
             cells = ""
-            for term in desk_terms:
-                mr = (rate_v / 100) / 12
-                pmt = (af / term) if mr == 0 else af * (mr * (1 + mr) ** term) / ((1 + mr) ** term - 1)
-                low_p, high_p = max(int(pmt - 10), 0), int(pmt + 10)
+            for cell in row["payments"]:
+                term = cell["term"]
+                low_p, high_p = cell["low"], cell["high"]
                 hi_bg = "background:#CBD5E1;font-weight:800;" if (idx_d == 0 and term == max(desk_terms)) else "font-weight:700;"
                 cells += f'<td style="border:1px solid #64748B;padding:10px;text-align:center;font-size:1.05rem;{hi_bg}">${low_p:,} - ${high_p:,}</td>'
             rows_html += f'<tr><td style="border:1px solid #64748B;padding:10px;text-align:center;font-weight:700;background:#E2E8F0;">${d_amt:,}</td>{cells}</tr>'

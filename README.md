@@ -4,14 +4,28 @@ A full-stack automotive retail operations platform built with **Python**, **Fast
 
 ## System Architecture
 
-- **Frontend Portal (`app.py`, `core/ui_theme.py`, `core/roush_guide.py`)**: Multi-tab Streamlit command center featuring Ford Performance paint-palette theming, angled telemetry navigation keys, real-time inventory filtering, interactive payment desking, and ROUSH / Shelby product playbooks.
+```mermaid
+flowchart LR
+    A[Dealership Sitemap & VDPs] -->|60s Async Sync| B[live_inv.py]
+    C[Marketplace Lead Discovery] -->|Persistent Playwright| D[deal_miner.py]
+    B --> E[(SQLite Repository & JSON Cache)]
+    D --> E
+    E --> F[FastAPI Microservice api/server.py]
+    E --> G[Streamlit 12-Tab Command Center app.py]
+    H[Virtual IT Telemetry core/telemetry.py] --> G
+    G --> I[Social Syndication fb_autopost.py]
+```
+
+## Module Overview
+
+- **Frontend Command Center (`app.py`, `core/ui_theme.py`, `core/roush_guide.py`)**: 12-tab Streamlit operational portal featuring Ford Performance paint-palette theming, angled pit-wall navigation keys, interactive payment desking, and ROUSH / Shelby product playbooks.
 - **REST Microservice (`api/server.py`)**: FastAPI backend exposing structured endpoints for inventory queries, lead pipelines, and system health metrics.
-- **Persistence Layer (`core/repository.py`)**: Thread-safe SQLite repository pattern managing CRM leads, blacklists, automated 5-minute rolling backups, and cache state (`inv_cache.json`).
+- **Persistence Layer (`core/repository.py`)**: Thread-safe SQLite repository pattern managing CRM leads, blacklists, automated 5-minute rolling backups (`db_backups/`), and cache state (`inv_cache.json`).
 - **Automation & Scraping (`live_inv.py`, `deal_miner.py`, `fb_autopost.py`)**:
-  - 60-second asynchronous XML sitemap and VDP inventory sync with model-level filtering rules.
-  - Persistent-session Playwright pipelines for lead discovery, scoring (Hot/Warm/Cold), and automated multi-channel listing syndication.
+  - 60-second asynchronous XML sitemap and VDP inventory sync with deterministic model-level filtering rules.
+  - Stateful Playwright pipelines for lead discovery, scoring (`Hot` / `Warm` / `Cold`), and automated multi-channel listing syndication.
 - **Observability & Virtual IT (`core/telemetry.py`, `core/ui_telemetry.py`)**: Real-time incident logging, tunnel watchdog monitoring, and automated service recovery.
-- **DevOps & Testing (`Dockerfile`, `docker-compose.yml`, `tests/`)**: Containerized deployment configuration paired with an automated `pytest` suite and GitHub Actions CI pipeline.
+- **DevOps & Verification (`Dockerfile`, `docker-compose.yml`, `tests/`)**: Containerized deployment paired with an automated `pytest` suite and GitHub Actions CI pipeline.
 
 ## Quick Start
 
@@ -27,8 +41,3 @@ python launch_team.py
 ```bash
 docker compose up --build -d
 ```
-
-## Engineering Highlights
-- **Zero-Downtime Sync**: Decoupled background inventory workers update local JSON/SQLite stores without blocking active user sessions.
-- **Resilient Browser Automation**: Stateful Chromium contexts eliminate repeated authentication overhead and gracefully recover from DOM/network timeouts.
-- **Automated Verification**: CI pipeline validates repository CRUD operations, API status contracts, and inventory filtering rules on every push.
