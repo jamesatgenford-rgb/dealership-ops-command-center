@@ -492,15 +492,17 @@ EMAIL;TYPE=PREF,INTERNET:{rep_email}
 ADR;TYPE=WORK:;;201 Orchard Park Road;Hurricane;WV;25526;USA
 END:VCARD"""
 
-    if "cached_qr_bytes" not in st.session_state:
-        qr = qrcode.QRCode(box_size=4, border=2)
+    import base64
+    if "cached_qr_bytes_v2" not in st.session_state:
+        qr = qrcode.QRCode(box_size=6, border=4)
         qr.add_data(vcard)
         qr.make(fit=True)
-        img_qr = qr.make_image(fill_color="#00274C", back_color="white")
+        img_qr = qr.make_image(fill_color="#000000", back_color="#FFFFFF")
         buf = BytesIO()
         img_qr.save(buf, format="PNG")
-        st.session_state["cached_qr_bytes"] = buf.getvalue()
-    st.image(st.session_state["cached_qr_bytes"], width=175)
+        st.session_state["cached_qr_bytes_v2"] = buf.getvalue()
+    qr_b64 = base64.b64encode(st.session_state["cached_qr_bytes_v2"]).decode("ascii")
+    st.markdown(f"<div style='display:inline-block;background:#FFFFFF;padding:12px;border-radius:12px;border:2px solid #E2E8F0;box-shadow:0 4px 12px rgba(0,0,0,0.35);'><img src='data:image/png;base64,{qr_b64}' width='175' style='display:block;'></div>", unsafe_allow_html=True)
     st.download_button("⬇️ Download Contact (.vcf)", data=vcard, file_name=f"{rep_name.replace(' ', '_')}_Generations_Ford.vcf", mime="text/vcard", use_container_width=True)
 
     st.divider()
