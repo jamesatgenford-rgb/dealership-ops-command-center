@@ -385,11 +385,11 @@ def ask_sales_ai(prompt, system_instruction="", fallback_text=""):
             return f"⚠️ Gemini API Error: {e}\n\n---\n**Playbook Offline Draft:**\n{fallback_text}"
     return fallback_text
 _u_conn = sqlite3.connect(DB_PATH)
-_u_row = _u_conn.execute("SELECT full_name, role, phone FROM users WHERE username=?", (CUR_USER,)).fetchone()
+_u_row = _u_conn.execute("SELECT full_name, role FROM users WHERE username=?", (CUR_USER,)).fetchone()
 _u_conn.close()
 _db_fn = (_u_row[0] if _u_row and _u_row[0] else ("Bryce Terry" if CUR_USER == "bryce" else CUR_USER.title()))
 _db_rl = (_u_row[1] if _u_row and _u_row[1] else "Sales Consultant")
-_db_ph = (_u_row[2] if _u_row and _u_row[2] else ("681-775-1041" if CUR_USER == "bryce" else "304-562-3315"))
+_db_ph = ("681-775-1041" if CUR_USER == "bryce" else "304-562-3315")
 rep_name = get_setting("rep_name") or _db_fn
 rep_title = get_setting("rep_title") or _db_rl
 cell_phone = get_setting("cell_phone") or _db_ph
