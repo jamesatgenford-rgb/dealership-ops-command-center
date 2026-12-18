@@ -1,0 +1,20 @@
+﻿services:
+  api:
+    build: .
+    container_name: dealership_ops_api
+    command: uvicorn api.server:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+
+  web:
+    build: .
+    container_name: dealership_ops_ui
+    command: streamlit run app.py --server.port 8501 --server.address 0.0.0.0
+    ports:
+      - "8501:8501"
+    depends_on:
+      - api
+    volumes:
+      - .:/app
