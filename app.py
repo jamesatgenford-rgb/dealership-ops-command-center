@@ -384,9 +384,15 @@ def ask_sales_ai(prompt, system_instruction="", fallback_text=""):
         except Exception as e:
             return f"⚠️ Gemini API Error: {e}\n\n---\n**Playbook Offline Draft:**\n{fallback_text}"
     return fallback_text
-rep_name = get_setting("rep_name") or "Bryce Terry"
-rep_title = get_setting("rep_title") or "Sales Consultant"
-cell_phone = get_setting("cell_phone") or "681-775-1041"
+_u_conn = sqlite3.connect(DB_PATH)
+_u_row = _u_conn.execute("SELECT full_name, role, phone FROM users WHERE username=?", (CUR_USER,)).fetchone()
+_u_conn.close()
+_db_fn = (_u_row[0] if _u_row and _u_row[0] else ("Bryce Terry" if CUR_USER == "bryce" else CUR_USER.title()))
+_db_rl = (_u_row[1] if _u_row and _u_row[1] else "Sales Consultant")
+_db_ph = (_u_row[2] if _u_row and _u_row[2] else ("681-775-1041" if CUR_USER == "bryce" else "304-562-3315"))
+rep_name = get_setting("rep_name") or _db_fn
+rep_title = get_setting("rep_title") or _db_rl
+cell_phone = get_setting("cell_phone") or _db_ph
 work_phone = get_setting("work_phone") or "304-562-3315"
 
 st.markdown(f"""
@@ -781,7 +787,7 @@ elif active_nav == "\U0001F525 Posts":
                 auto_pub = ap_c2.checkbox("Auto-Click Publish", value=True, key="ap_auto_pub")
                 ap_cap = st.text_area(
                     "Post & Marketplace Description",
-                    value=f"FRESH ON THE LOT AT GENERATIONS FORD! {ap_veh.get('year')} Ford {ap_veh.get('model')} {ap_veh.get('trim')} (Stock #{ap_veh.get('stock')}). Available right now off I-64 Exit 34 in Hurricane, WV! Call or text Bryce direct at 681-775-1041 for OTD numbers or to schedule your VIP test drive!",
+                    value=f"FRESH ON THE LOT AT GENERATIONS FORD! {ap_veh.get('year')} Ford {ap_veh.get('model')} {ap_veh.get('trim')} (Stock #{ap_veh.get('stock')}). Available right now off I-64 Exit 34 in Hurricane, WV! Call or text {rep_name} direct at {cell_phone} for OTD numbers or to schedule your VIP test drive!",
                     height=95,
                     key="ap_cap_txt"
                 )
