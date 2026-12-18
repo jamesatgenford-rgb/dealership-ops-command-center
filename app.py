@@ -765,16 +765,19 @@ elif active_nav == "\U0001F525 Posts":
                 b3.link_button("📘 Facebook Feed", "https://facebook.com", use_container_width=True)
 
 
-    if CUR_USER == "bryce":
+    if True:
         st.divider()
-        st.markdown("#### \U0001F680 Auto-Post Today's Vehicles to Facebook Feed & Marketplace (Bryce)")
-        from fb_autopost import FB_PROFILE_DIR, post_vehicle_to_fb_feed, post_vehicle_to_marketplace
+        st.markdown(f"#### \U0001F680 Auto-Post Today's Vehicles to Facebook Feed & Marketplace ({rep_name})")
+        from fb_autopost import get_fb_profile_dir, post_vehicle_to_fb_feed, post_vehicle_to_marketplace
         from deal_miner import launch_fb_login_window
-        if not os.path.exists(FB_PROFILE_DIR):
-            if st.button("\U0001F510 Connect Facebook Login Once (Required for Auto-Post)", key="posts_fb_connect"):
-                launch_fb_login_window()
+        user_fb_dir = get_fb_profile_dir(CUR_USER)
+        if not os.path.exists(user_fb_dir):
+            st.info(f"Private Session: Connect **{rep_name}'s** own Facebook account below (isolated from all other staff).")
+            if st.button(f"\U0001F510 Connect {rep_name}'s Facebook Login", key="posts_fb_connect"):
+                launch_fb_login_window(CUR_USER)
                 st.rerun()
         else:
+            st.caption(f"Connected to **{rep_name}'s** isolated Facebook session (`@{CUR_USER}`).")
             ap_inv, _ = fetch_generations_inventory()
             if ap_inv:
                 ap_c1, ap_c2 = st.columns([2.5, 1])
@@ -794,16 +797,16 @@ elif active_nav == "\U0001F525 Posts":
                 b_feed, b_mkt, b_both = st.columns(3)
                 if b_feed.button("\U0001F4D8 Auto-Post to FB Feed / Page", use_container_width=True, key="btn_ap_feed"):
                     with st.spinner("Posting vehicle & photo to Facebook Feed..."):
-                        ok, msg = post_vehicle_to_fb_feed(ap_cap, ap_veh.get("img", ""), auto_submit=auto_pub)
+                        ok, msg = post_vehicle_to_fb_feed(ap_cap, ap_veh.get("img", ""), auto_submit=auto_pub, owner_user=CUR_USER)
                         st.success(msg) if ok else st.error(msg)
                 if b_mkt.button("\U0001F3F7\uFE0F Auto-Post to FB Marketplace", use_container_width=True, key="btn_ap_mkt"):
                     with st.spinner("Listing vehicle on Facebook Marketplace..."):
-                        ok, msg = post_vehicle_to_marketplace(ap_veh, ap_cap, auto_submit=auto_pub)
+                        ok, msg = post_vehicle_to_marketplace(ap_veh, ap_cap, auto_submit=auto_pub, owner_user=CUR_USER)
                         st.success(msg) if ok else st.error(msg)
                 if b_both.button("\U0001F525 Auto-Post to BOTH (Feed + Marketplace)", use_container_width=True, key="btn_ap_both"):
                     with st.spinner("Publishing to Facebook Feed & Marketplace..."):
-                        ok1, m1 = post_vehicle_to_fb_feed(ap_cap, ap_veh.get("img", ""), auto_submit=auto_pub)
-                        ok2, m2 = post_vehicle_to_marketplace(ap_veh, ap_cap, auto_submit=auto_pub)
+                        ok1, m1 = post_vehicle_to_fb_feed(ap_cap, ap_veh.get("img", ""), auto_submit=auto_pub, owner_user=CUR_USER)
+                        ok2, m2 = post_vehicle_to_marketplace(ap_veh, ap_cap, auto_submit=auto_pub, owner_user=CUR_USER)
                         st.info(f"Feed: {m1} | Marketplace: {m2}")
 
 elif active_nav == "\u2709\uFE0F Email/Text":

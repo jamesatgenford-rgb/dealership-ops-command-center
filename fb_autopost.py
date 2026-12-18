@@ -1,6 +1,13 @@
 import os, re, tempfile, requests
 
-FB_PROFILE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fb_session")
+_BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+FB_PROFILE_DIR = os.path.join(_BASE_DIR, "fb_session")
+
+def get_fb_profile_dir(owner_user: str = "bryce") -> str:
+    clean_u = re.sub(r"[^a-zA-Z0-9_-]", "", str(owner_user or "bryce").strip().lower()) or "bryce"
+    if clean_u == "bryce":
+        return prof_dir
+    return os.path.join(_BASE_DIR, "fb_sessions", clean_u)
 
 def _download_temp_img(img_url):
     if not img_url or not str(img_url).startswith("http"):
@@ -16,14 +23,15 @@ def _download_temp_img(img_url):
         pass
     return None
 
-def post_vehicle_to_fb_feed(caption_text, img_url="", auto_submit=False):
-    if not os.path.exists(FB_PROFILE_DIR):
+def post_vehicle_to_fb_feed(caption_text, img_url="", auto_submit=False, owner_user="bryce"):
+    prof_dir = get_fb_profile_dir(owner_user)
+    if not os.path.exists(prof_dir):
         return False, "Connect your Facebook login first in Deal Miner or Posts tab."
     img_path = _download_temp_img(img_url)
     try:
         from playwright.sync_api import sync_playwright
         with sync_playwright() as p:
-            ctx = p.chromium.launch_persistent_context(FB_PROFILE_DIR, headless=False, viewport={"width": 1280, "height": 900})
+            ctx = p.chromium.launch_persistent_context(prof_dir, headless=False, viewport={"width": 1280, "height": 900})
             page = ctx.pages[0] if ctx.pages else ctx.new_page()
             page.goto("https://www." + "facebook.com" + "/", wait_until="domcontentloaded", timeout=25000)
             page.wait_for_timeout(4000)
@@ -59,8 +67,9 @@ def post_vehicle_to_fb_feed(caption_text, img_url="", auto_submit=False):
             except Exception:
                 pass
 
-def post_vehicle_to_marketplace(vehicle_dict, caption_text, auto_submit=False):
-    if not os.path.exists(FB_PROFILE_DIR):
+def post_vehicle_to_marketplace(vehicle_dict, caption_text, auto_submit=False, owner_user="bryce"):
+    prof_dir = get_fb_profile_dir(owner_user)
+    if not os.path.exists(prof_dir):
         return False, "Connect your Facebook login first in Deal Miner or Posts tab."
     img_path = _download_temp_img(vehicle_dict.get("img", ""))
     yr = str(vehicle_dict.get("year", "2024"))
@@ -70,7 +79,7 @@ def post_vehicle_to_marketplace(vehicle_dict, caption_text, auto_submit=False):
     try:
         from playwright.sync_api import sync_playwright
         with sync_playwright() as p:
-            ctx = p.chromium.launch_persistent_context(FB_PROFILE_DIR, headless=False, viewport={"width": 1280, "height": 900})
+            ctx = p.chromium.launch_persistent_context(prof_dir, headless=False, viewport={"width": 1280, "height": 900})
             page = ctx.pages[0] if ctx.pages else ctx.new_page()
             mp_create = "https://www." + "facebook.com" + "/marketplace/create/vehicle"
             page.goto(mp_create, wait_until="domcontentloaded", timeout=25000)

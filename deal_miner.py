@@ -59,13 +59,15 @@ AUTO_MAKES = (
     "rivian", "mitsubishi", "mini", "fiat", "alfa romeo", "land rover", "jaguar"
 )
 
-FB_PROFILE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fb_session")
+from fb_autopost import FB_PROFILE_DIR, get_fb_profile_dir
 
-def launch_fb_login_window():
+def launch_fb_login_window(owner_user: str = "bryce"):
     from playwright.sync_api import sync_playwright
     os.makedirs(FB_PROFILE_DIR, exist_ok=True)
     with sync_playwright() as p:
-        ctx = p.chromium.launch_persistent_context(FB_PROFILE_DIR, headless=False, viewport={"width": 1200, "height": 850})
+        prof = get_fb_profile_dir(owner_user)
+        os.makedirs(prof, exist_ok=True)
+        ctx = p.chromium.launch_persistent_context(prof, headless=False, viewport={"width": 1200, "height": 850})
         page = ctx.pages[0] if ctx.pages else ctx.new_page()
         try:
             page.goto("https://facebook.com", wait_until="domcontentloaded")
