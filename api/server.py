@@ -5,6 +5,8 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 from core.repository import LeadRepository
+from core.desking import compute_monthly_payment
+from core.inventory_rules import filter_curated_new_inventory
 from core.telemetry import INCIDENTS_PATH, TELEMETRY_LOG_PATH, track_execution
 import deal_miner
 
@@ -74,12 +76,7 @@ def calculate_desking(req: DeskingRequest):
     taxes = taxable * req.tax_rate
     principal = max(0.0, taxable + taxes + req.doc_fee)
 
-    if req.apr == 0:
-        monthly = principal / req.term_months
-    else:
-        r = (req.apr / 100.0) / 12.0
-        factor = (1 + r) ** req.term_months
-        monthly = principal * (r * factor) / (factor - 1)
+    monthly = compute_monthly_payment(principal, req.apr, req.term_months)
 
     total_paid = monthly * req.term_months
     total_interest = max(0.0, total_paid - principal)
@@ -120,3 +117,17 @@ def get_user_leads(owner_user: str, priority: Optional[str] = None):
     if priority:
         leads = [l for l in leads if str(l.get("priority", "")).lower() == priority.lower()]
     return {"owner": owner_user, "count": len(leads), "leads": leads}
+
+
+@app.get("/api/v1/inventory/curated")
+@track_execution("fastapi", "curated_inventory")
+def get_curated_inventory():
+    """Return curated new-vehicle showroom inventory with pinned VDP and model caps."""
+    cache_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "inv_cache.json")
+    if not os.path.exists(cache_path):
+        return {"count": 0, "vehicles": []}
+    with open(cache_path, "r", encoding="utf-8") as f:
+        raw = json.load(f)
+    items = raw if isinstance(raw, list) else raw.get("vehicles", [])
+    curated = filter_curated_new_inventory(items)
+    return {"count": len(curated), "vehicles": curated}
