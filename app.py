@@ -398,14 +398,14 @@ work_phone = get_setting("work_phone") or "304-562-3315"
 st.markdown(f"""
 <style>
 @import url('https://googleapis.com');
-[data-testid="stHeader"] {
+[data-testid="stHeader"] {{
     background: linear-gradient(90deg, #001B36 0%, #00274C 50%, #003B73 100%) !important;
     border-bottom: 1px solid rgba(255, 255, 255, 0.22) !important;
-}
-[data-testid="stHeader"] * {
+}}
+[data-testid="stHeader"] * {{
     color: #FFFFFF !important;
-}
-.gf-welcome-strip {
+}}
+.gf-welcome-strip {{
     background: linear-gradient(90deg, #001B36 0%, #00274C 50%, #003B73 100%);
     color: #FFFFFF;
     text-align: center;
@@ -418,7 +418,7 @@ st.markdown(f"""
     border: 1px solid rgba(255, 255, 255, 0.25);
     box-shadow: 0 4px 14px rgba(0, 27, 54, 0.45);
     text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
-}
+}}
 </style>
 <div class="gf-welcome-strip">Welcome, {rep_name}</div>
 <style>
