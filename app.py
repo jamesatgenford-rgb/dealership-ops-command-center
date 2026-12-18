@@ -417,9 +417,7 @@ st.markdown(f"""
                 <div style="font-size:12px;color:#93c5fd;font-weight:600;letter-spacing:1.2px;">TOP SALES COMMAND CENTER · HURRICANE, WV</div>
             </div>
         </div>
-        <div style="background:rgba(255,255,255,0.12);padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;color:#fde047;">
-            🔥 WV's Only Authorized ROUSH Dealer
-        </div>
+        <div></div>
     </div>
     <div class="gf-rep-row">
         {avatar_html(MY_AVATAR, 46)}
@@ -443,6 +441,8 @@ nav_options = [
 ] + (["\u26CF\uFE0F Deal Miner"] if CUR_USER == "bryce" else [])
 active_nav = st.segmented_control("Navigation", nav_options, default=nav_options[1], label_visibility="collapsed", key="top_nav_bar") or nav_options[1]
 
+from core.roush_guide import render_roush_button_and_drawer
+render_roush_button_and_drawer()
 from core.ui_theme import apply_ford_brand_theme
 apply_ford_brand_theme(active_nav)
 

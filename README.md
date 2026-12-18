@@ -1,40 +1,34 @@
-﻿# Dealership Sales Operations & Autonomous Deal-Mining Platform
+# Dealership Operations & Sales Command Center
 
-[![CI Verification](https://github.com-rgb/dealership-ops-command-center/actions/workflows/ci.yml/badge.svg)](https://github.com-rgb/dealership-ops-command-center/actions/workflows/ci.yml)
-
-[![CI Verification](https://github.com)](https://github.com)
-
-A full-stack internal SaaS platform built to automate dealership inventory syncing, desking payment calculations, CRM lead scoring, multi-region private-party vehicle acquisition, and self-healing system observability.
+A full-stack automotive retail operations platform built with **Python**, **FastAPI**, **Streamlit**, **SQLite**, and **Playwright**. Designed to automate live dealership inventory ingestion, CRM lead enrichment, AI-assisted sales desking, social media distribution, and self-healing system telemetry.
 
 ## System Architecture
 
-```mermaid
-flowchart TD
-    A[launch_team.py Orchestrator] --> B[Streamlit Multi-User Web App]
-    A --> C[Ngrok Reverse-Proxy Tunnel]
-    A --> D[60s Live Sitemap Inventory Sync]
-    A --> E[5m Rolling SQLite Backup Daemon]
-    B --> F[deal_miner.py Acquisition Engine]
-    F --> G[Playwright GraphQL Network Interceptor]
-    F --> H[core/repository.py Data Access Layer]
-    F --> I[core/telemetry.py Observability & Incident Logger]
-    H --> J[(SQLite CRM & Blacklist DB)]
-    I --> K[it_incidents.json & telemetry_metrics.jsonl]
+- **Frontend Portal (`app.py`, `core/ui_theme.py`, `core/roush_guide.py`)**: Multi-tab Streamlit command center featuring Ford Performance paint-palette theming, angled telemetry navigation keys, real-time inventory filtering, interactive payment desking, and ROUSH / Shelby product playbooks.
+- **REST Microservice (`api/server.py`)**: FastAPI backend exposing structured endpoints for inventory queries, lead pipelines, and system health metrics.
+- **Persistence Layer (`core/repository.py`)**: Thread-safe SQLite repository pattern managing CRM leads, blacklists, automated 5-minute rolling backups, and cache state (`inv_cache.json`).
+- **Automation & Scraping (`live_inv.py`, `deal_miner.py`, `fb_autopost.py`)**:
+  - 60-second asynchronous XML sitemap and VDP inventory sync with model-level filtering rules.
+  - Persistent-session Playwright pipelines for lead discovery, scoring (Hot/Warm/Cold), and automated multi-channel listing syndication.
+- **Observability & Virtual IT (`core/telemetry.py`, `core/ui_telemetry.py`)**: Real-time incident logging, tunnel watchdog monitoring, and automated service recovery.
+- **DevOps & Testing (`Dockerfile`, `docker-compose.yml`, `tests/`)**: Containerized deployment configuration paired with an automated `pytest` suite and GitHub Actions CI pipeline.
+
+## Quick Start
+
+### Local Execution
+```bash
+pip install -r requirements.txt
+playwright install chromium
+pytest
+python launch_team.py
+```
+
+### Docker Deployment
+```bash
+docker compose up --build -d
 ```
 
 ## Engineering Highlights
-
-- **Network-Level GraphQL Interception (`deal_miner.py`)**: Captures structured `/api/graphql/` JSON responses and initial SSR payloads in Playwright rather than relying on brittle CSS selectors, filtering commercial dealerships and non-automotive listings at the schema level.
-- **Clean Data Access Layer (`core/repository.py`)**: Encapsulates SQLite operations using context-managed transactions, parameterized queries, URL deduplication, and persistent blacklisting.
-- **Observability & Self-Healing Telemetry (`core/telemetry.py`)**: `@track_execution` decorator records operation latency in structured JSONL format and routes runtime stack traces into an automated incident tracker (`it_incidents.json`).
-- **Automated Testing & CI (`tests/test_suite.py`, `.github/workflows/ci.yml`)**: Isolated `pytest` suite verifying valuation heuristics, recursive GraphQL JSON traversal, repository transactions, and telemetry decorators.
-
-## Running Locally & Running Tests
-
-```bash
-# Run automated test suite
-python -m pytest -v
-
-# Launch multi-service stack
-python launch_team.py
-```
+- **Zero-Downtime Sync**: Decoupled background inventory workers update local JSON/SQLite stores without blocking active user sessions.
+- **Resilient Browser Automation**: Stateful Chromium contexts eliminate repeated authentication overhead and gracefully recover from DOM/network timeouts.
+- **Automated Verification**: CI pipeline validates repository CRUD operations, API status contracts, and inventory filtering rules on every push.
